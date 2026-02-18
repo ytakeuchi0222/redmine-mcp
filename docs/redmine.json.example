@@ -1,0 +1,4 @@
+{
+  "redmineUrl": "https://redmine.example.com",
+  "apiKey": "your-api-access-key"
+}

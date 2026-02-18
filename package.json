@@ -1,0 +1,28 @@
+{
+  "name": "redmine-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Redmine ticket operations",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "redmine-mcp": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.0.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}
