@@ -10,14 +10,11 @@ Redmine のチケットを操作する MCP（Model Context Protocol）サーバ�
 
 ## セットアップ
 
-1. リポジトリをクローンし、依存関係をインストールする。
+### npx で GitHub から使う場合（推奨）
 
-```bash
-npm install
-npm run build
-```
+クローンやビルドは不要で、次の 2 ファイルを置くだけです。
 
-2. 設定ファイルを作成する。リポジトリルートの `.cursor/redmine.json` に Redmine の URL と API キーを書く。
+1. **`.cursor/redmine.json`** を作成する（ワークスペースのルートに配置）。Redmine の URL と API キーを書く。
 
 ```json
 {
@@ -26,9 +23,37 @@ npm run build
 }
 ```
 
-**注意**: このファイルは `.gitignore` に含まれており、API キーをリポジトリにコミットしないようにしてください。
+2. **`.cursor/mcp.json`** に本サーバーを追加する。
 
-3. Cursor の MCP 設定（`.cursor/mcp.json`）に本サーバーを追加する。
+```json
+{
+  "mcpServers": {
+    "redmine": {
+      "command": "npx",
+      "args": ["-y", "github:ytakeuchi0222/redmine-mcp"]
+    }
+  }
+}
+```
+
+初回実行時はリポジトリの取得とビルドが走るため、少し時間がかかります。MCP サーバーは **ワークスペースのルート** を基準に `.cursor/redmine.json` を読みます。
+
+**注意**: `redmine.json` には API キーが含まれるため、`.gitignore` に含めてリポジトリにコミットしないでください。
+
+### クローンして使う場合
+
+1. リポジトリをクローンし、依存関係をインストールする。
+
+```bash
+git clone https://github.com/ytakeuchi0222/redmine-mcp.git
+cd redmine-mcp
+npm install
+npm run build
+```
+
+2. 上記と同様に `.cursor/redmine.json` を作成する（配置先は **このリポジトリを開いたワークスペースのルート**）。
+
+3. `.cursor/mcp.json` に次のように追加する。`/path/to/redmine-mcp` はクローンしたプロジェクトのディレクトリに置き換える。
 
 ```json
 {
@@ -40,8 +65,6 @@ npm run build
   }
 }
 ```
-
-`/path/to/redmine-mcp` は、このプロジェクトのディレクトリ（`package.json` がある場所）に置き換えてください。MCP サーバーは **ワークスペースのカレントディレクトリ** を基準に `.cursor/redmine.json` を読みます。
 
 ## 提供ツール
 

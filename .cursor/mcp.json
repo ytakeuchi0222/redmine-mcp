@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "redmine": {
-      "command": "node",
-      "args": ["/Users/y_takeuchi/Documents/redmine-mcp/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "github:ytakeuchi0222/redmine-mcp"]
     }
   }
 }
