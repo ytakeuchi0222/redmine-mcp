@@ -18,6 +18,13 @@
 - Cursor から起動する場合は、多くの場合 cwd がワークスペースルートとなる想定。
 - MCP の `initialize` で渡される `workspaceFolders` は参照しない（実装を単純にするため）。
 
+### 1.3 フォールバック: ~/.cursor/redmine.json
+
+- **決定**: cwd の `.cursor/redmine.json` が存在しない場合、**`~/.cursor/redmine.json`（ホームディレクトリ）** をフォールバックとして読み込む。
+- ワークスペースに設定がある場合は従来どおりそちらを優先し、ホームのファイルは参照しない。
+- 両方存在しない場合は「ワークスペースの .cursor/redmine.json と ~/.cursor/redmine.json のどちらも見つかりません」というエラーを返す。
+- 複数プロジェクトで同じ Redmine 設定を使う場合、ホームに共通設定を置ける。
+
 ---
 
 ## 2. ツール list_issues
