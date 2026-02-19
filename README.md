@@ -10,11 +10,11 @@ Redmine のチケットを操作する MCP（Model Context Protocol）サーバ�
 
 ## セットアップ
 
-### npx で GitHub から使う場合（推奨）
-
 クローンやビルドは不要で、次の 2 ファイルを置くだけです。
 
-1. **`.cursor/redmine.json`** を作成する（ワークスペースのルートに配置）。Redmine の URL と API キーを書く。
+1. **`.cursor/redmine.json`** を作成する。次のいずれかに配置する。
+   - **ワークスペースのルート**（推奨）: プロジェクトごとに設定を変えたい場合
+   - **`~/.cursor/redmine.json`**（ホーム）: 複数プロジェクトで同じ設定を使う場合。ワークスペースに設定が無いときにフォールバックとして読まれる
 
 ```json
 {
@@ -36,35 +36,9 @@ Redmine のチケットを操作する MCP（Model Context Protocol）サーバ�
 }
 ```
 
-初回実行時はリポジトリの取得とビルドが走るため、少し時間がかかります。MCP サーバーは **ワークスペースのルート** を基準に `.cursor/redmine.json` を読みます。
+初回実行時はリポジトリの取得とビルドが走るため、少し時間がかかります。MCP サーバーは起動時の**カレントディレクトリ**を基準に `.cursor/redmine.json` を探します（Cursor で MCP を起動する場合、カレントディレクトリは通常「開いているフォルダ」＝ワークスペースのルートに設定されます）。
 
-**注意**: `redmine.json` には API キーが含まれるため、`.gitignore` に含めてリポジトリにコミットしないでください。
-
-### クローンして使う場合
-
-1. リポジトリをクローンし、依存関係をインストールする。
-
-```bash
-git clone https://github.com/ytakeuchi0222/redmine-mcp.git
-cd redmine-mcp
-npm install
-npm run build
-```
-
-2. 上記と同様に `.cursor/redmine.json` を作成する（配置先は **このリポジトリを開いたワークスペースのルート**）。
-
-3. `.cursor/mcp.json` に次のように追加する。`/path/to/redmine-mcp` はクローンしたプロジェクトのディレクトリに置き換える。
-
-```json
-{
-  "mcpServers": {
-    "redmine": {
-      "command": "node",
-      "args": ["/path/to/redmine-mcp/dist/index.js"]
-    }
-  }
-}
-```
+**注意**: `redmine.json` には API キーが含まれるため、git で管理する場合は`.gitignore` に含めてリポジトリにコミットしないでください。
 
 ## 提供ツール
 
@@ -88,9 +62,6 @@ npm run build
   "apiKey": "ここにAPIキーを貼る"
 }
 ```
-
-- **MCP 設定**: `.cursor/mcp.json` の `args` が、このプロジェクトの `dist/index.js` の**絶対パス**になっていること。設定変更後は Cursor の MCP を再起動する。
-- **ビルド**: `npm run build` を実行し、`dist/index.js` が存在すること。
 
 ### 2. Cursor で使う
 
@@ -116,17 +87,11 @@ npm run build
 
 ### 4. うまく動かないとき
 
-- **「No server info found」**: MCP サーバーが起動していない。`.cursor/mcp.json` のパスが正しいか、`dist/index.js` があるか確認し、MCP を再起動する。
-- **「設定ファイルが見つかりません」**: このリポジトリ（redmine-mcp）を**ワークスペースのルートとして開いている**か確認。別フォルダを開いていると `.cursor/redmine.json` が読まれない。
+- **「No server info found」**: MCP サーバーが起動していない。`.cursor/mcp.json` の設定が正しいか確認し、MCP を再起動する。
+- **「設定ファイルが見つかりません」**: MCP は (1) ワークスペースの `.cursor/redmine.json`、(2) `~/.cursor/redmine.json` の順で探します。どちらかに `redmine.json` を置いているか確認してください。両方無い場合は「ワークスペースの .cursor/redmine.json と ~/.cursor/redmine.json のどちらも見つかりません」と表示されます。
 - **4xx / 5xx エラー**: Redmine の URL・API キー、REST API 有効化、プロジェクト ID やチケット ID が正しいか確認する。
 
 ---
-
-## スクリプト
-
-- `npm run build` … TypeScript をビルド
-- `npm start` … ビルド済みサーバーを起動（stdio）
-- `npm run lint` … ESLint を実行
 
 ## 参照
 

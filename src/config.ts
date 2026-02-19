@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
 export interface RedmineConfig {
@@ -8,21 +9,37 @@ export interface RedmineConfig {
 
 const REQUIRED_KEYS = ["redmineUrl", "apiKey"] as const;
 
+const WORKSPACE_CONFIG = join(process.cwd(), ".cursor", "redmine.json");
+const HOME_CONFIG = join(homedir(), ".cursor", "redmine.json");
+
 function normalizeUrl(url: string): string {
   return url.replace(/\/+$/, "");
 }
 
 export function loadConfig(): RedmineConfig | { error: string } {
-  const configPath = join(process.cwd(), ".cursor", "redmine.json");
+  let configPath = WORKSPACE_CONFIG;
   let raw: string;
   try {
     raw = readFileSync(configPath, "utf-8");
   } catch (e) {
     const err = e as NodeJS.ErrnoException;
     if (err.code === "ENOENT") {
-      return { error: "設定ファイルが見つかりません: .cursor/redmine.json" };
+      configPath = HOME_CONFIG;
+      try {
+        raw = readFileSync(configPath, "utf-8");
+      } catch (e2) {
+        const err2 = e2 as NodeJS.ErrnoException;
+        if (err2.code === "ENOENT") {
+          return {
+            error:
+              "ワークスペースの .cursor/redmine.json と ~/.cursor/redmine.json のどちらも見つかりません",
+          };
+        }
+        return { error: "設定ファイルの読み込みに失敗しました" };
+      }
+    } else {
+      return { error: "設定ファイルの読み込みに失敗しました" };
     }
-    return { error: "設定ファイルの読み込みに失敗しました" };
   }
   let data: unknown;
   try {
